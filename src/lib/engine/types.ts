@@ -19,6 +19,28 @@ export interface ArsenalBall {
 	diff?: number;
 	layout?: string; // e.g. "4 x 4 x 2"
 	note?: string;
+	drilling?: Drilling;
+}
+
+/** The driller's sheet for one ball — copied from the pro shop, never measured by
+ *  the app. Every field is optional: record what the card says. */
+export interface Drilling {
+	date?: string; // YYYY-MM-DD
+	driller?: string; // pro shop / person
+	grip?: 'conventional' | 'fingertip' | 'semi';
+	// Dual-angle layout, the most common way a sheet writes it: "drill° × pin-to-PAP″ × VAL°"
+	drillAngle?: number; // degrees
+	pinToPap?: number; // inches
+	valAngle?: number; // degrees
+	pinPosition?: 'up' | 'down' | 'level'; // pin above / below / level with the finger holes
+	balanceHole?: boolean;
+	spanMiddle?: string; // thumb → middle finger, as written (e.g. "4 1/4")
+	spanRing?: string;
+	thumb?: string; // hole size / insert
+	fingers?: string; // finger hole sizes / inserts
+	pitches?: string; // free text — pitch notation varies by shop
+	photo?: string; // small JPEG data URL of the driller's card, optional
+	notes?: string;
 }
 export type Division = 'open' | 'pba' | 'pwba';
 
