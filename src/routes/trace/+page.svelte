@@ -4,11 +4,15 @@
 	import TopDown from '$lib/trace/TopDown.svelte';
 	import { t } from '$lib/trace/state.svelte';
 	import { history } from '$lib/history.svelte';
+	import { onDestroy } from 'svelte';
 
 	let videoEl = $state<HTMLVideoElement>();
 	$effect(() => {
 		t.video = videoEl ?? null;
 	});
+	// The <video> dies with this page, so the session must too: coming back to a
+	// kept clip with a fresh, empty decoder made Scan wait forever on a seek
+	onDestroy(() => t.reset());
 </script>
 
 <!-- the one decoder element every step draws from; owned here so steps can swap freely -->

@@ -72,7 +72,7 @@
 				<span class="fl">Reaction / hook timing</span>
 				<div class="seg" role="group" aria-label="Reaction / hook timing">
 					{#each REACTIONS as [v, l] (v)}
-						<button class:on={j.draft.reaction === v} aria-pressed={j.draft.reaction === v} onclick={() => (j.draft.reaction = j.draft.reaction === v ? '' : (v as typeof j.draft.reaction))}>{l}</button>
+						<button class:on={j.draft.reaction === v} aria-pressed={j.draft.reaction === v} onclick={() => { j.draft.reaction = j.draft.reaction === v ? '' : (v as typeof j.draft.reaction); j.checkpoint(); }}>{l}</button>
 					{/each}
 				</div>
 			</div>
@@ -90,7 +90,7 @@
 					<span class="fl">Your read</span>
 					<div class="seg" role="group" aria-label="Your read">
 						{#each READS as [v, l] (v)}
-							<button class:on={j.draft.read === v} aria-pressed={j.draft.read === v} onclick={() => (j.draft.read = j.draft.read === v ? '' : (v as typeof j.draft.read))}>{l}</button>
+							<button class:on={j.draft.read === v} aria-pressed={j.draft.read === v} onclick={() => { j.draft.read = j.draft.read === v ? '' : (v as typeof j.draft.read); j.checkpoint(); }}>{l}</button>
 						{/each}
 					</div>
 				</div>
@@ -98,7 +98,7 @@
 					<span class="fl">Felt</span>
 					<div class="seg" role="group" aria-label="Felt">
 						{#each EMOTIONS as [v, e] (v)}
-							<button class:on={j.draft.emotion === v} aria-pressed={j.draft.emotion === v} onclick={() => (j.draft.emotion = j.draft.emotion === v ? '' : (v as typeof j.draft.emotion))}>{e}</button>
+							<button class:on={j.draft.emotion === v} aria-pressed={j.draft.emotion === v} onclick={() => { j.draft.emotion = j.draft.emotion === v ? '' : (v as typeof j.draft.emotion); j.checkpoint(); }}>{e}</button>
 						{/each}
 					</div>
 				</div>

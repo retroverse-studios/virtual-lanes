@@ -159,3 +159,17 @@ describe('step transitions', () => {
 		expect(t.time).toBe(0);
 	});
 });
+
+describe('clip lifetime (2026-12 audit)', () => {
+	it('reset() releases the clip URL, and a new clip releases the old one', () => {
+		const revoke = vi.spyOn(URL, 'revokeObjectURL');
+		const t = new Trace();
+		const first = t.setSource(new Blob(['a']));
+		const second = t.setSource(new Blob(['b']));
+		expect(revoke).toHaveBeenCalledWith(first);
+		t.reset();
+		expect(revoke).toHaveBeenCalledWith(second);
+		expect(t.objectUrl).toBeNull();
+		revoke.mockRestore();
+	});
+});

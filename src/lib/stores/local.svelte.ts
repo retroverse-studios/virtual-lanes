@@ -126,6 +126,24 @@ export abstract class StockedStore<T extends { id: string }> {
 	snapshot(): StockedState<T> {
 		return { custom: this.custom.map((r) => ({ ...r })), hidden: [...this.hidden] };
 	}
+	/**
+	 * Merge an imported backup into current state, the same way games merge:
+	 * records with new ids are added, existing ones kept as they are, hidden ids
+	 * unioned. Returns how many records were added, or -1 on malformed input.
+	 * (restore() replaced everything, so an old backup silently wiped newer entries.)
+	 */
+	merge(raw: unknown): number {
+		const s = this.hydrate(raw);
+		if (!s) return -1;
+		const have = new Set([...this.stock, ...this.custom].map((r) => r.id));
+		const fresh = s.custom.filter((r) => !have.has(r.id));
+		const hidden = s.hidden.filter((h) => !this.hidden.includes(h));
+		if (!fresh.length && !hidden.length) return 0;
+		this.custom = [...this.custom, ...fresh];
+		this.hidden = [...this.hidden, ...hidden];
+		this.persist();
+		return fresh.length;
+	}
 	/** Replace state from an imported backup. Returns false (untouched) on malformed input. */
 	restore(raw: unknown): boolean {
 		const s = this.hydrate(raw);

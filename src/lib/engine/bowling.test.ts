@@ -451,4 +451,24 @@ describe('audit regressions', () => {
 		expect(attempts).toBeGreaterThan(1000);
 		expect(Math.abs(converted / attempts - expected)).toBeLessThan(0.05);
 	});
+
+	it('tenth-frame single-pin conversion matches frames 1-9 (2026-12: simTen missed the parity fix)', () => {
+		// simTen's at() still rolled irange(standing + 1), so a tenth-frame "miss"
+		// could convert: ~0.76 vs ~0.50 for frames 1-9 with this bowler
+		const house: Lane = { initialFriction: 0.46, rate: 0, sport: false, allowBallChange: false };
+		const ball: Ball = { name: 'x', cover: 'pearl', core: 'symmetric' };
+		const bowler: Bowler = {
+			id: 't', name: 't', styleKey: 'custom', tier: 'rookie', division: 'open', handicap: 0,
+			attr: { rev: 200, speed: 16, acc: 0.3, cons: 0.9 }
+		};
+		let regA = 0, regC = 0, tenA = 0, tenC = 0;
+		for (let g = 0; g < 20000; g++) {
+			const f = simBowlerGame(bowler, house, ball).frames;
+			for (let i = 0; i < 9; i++) if (f[i][0] === 9) (regA++, f[i][1] === 1 && regC++);
+			if (f[9][0] === 9) (tenA++, f[9][1] === 1 && tenC++);
+		}
+		expect(tenA).toBeGreaterThan(1000);
+		// the tenth has no messy-leave penalty, so it may sit a little above frames 1-9
+		expect(tenC / tenA - regC / regA).toBeLessThan(0.08);
+	});
 });

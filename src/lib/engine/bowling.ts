@@ -116,7 +116,8 @@ function simReg(p: Effective): Frame {
 function simTen(p: Effective): Frame {
 	const r: number[] = [];
 	const full = () => fullBall(p);
-	const at = (standing: number) => (rnd() < p.spare ? standing : irange(standing + 1));
+	// Same rule as simReg: a missed conversion leaves at least one pin standing
+	const at = (standing: number) => (rnd() < p.spare ? standing : irange(standing));
 
 	r.push(full()); // ball 1
 	const earned = r[0] === 10; // a first-ball strike earns two bonus balls

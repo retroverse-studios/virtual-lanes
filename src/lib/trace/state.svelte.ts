@@ -19,6 +19,7 @@ export interface ClipMeta {
 }
 
 const CALIB_KEY = 'vl.trace.calib.v1';
+const SEEK_TIMEOUT_MS = 4000;
 
 /** Corner tap order, everywhere: foul-L, foul-R, pins-L, pins-R. */
 export const CORNER_TAGS = ['FL', 'FR', 'PL', 'PR'] as const;
@@ -47,6 +48,20 @@ export class Trace {
 
 	/** The <video> decoder element; owned by the page, used by every step. */
 	video: HTMLVideoElement | null = null;
+	/** Object URL of the loaded clip. Owned here (not by ClipLoader, which unmounts
+	 *  after the load step) so it lives exactly as long as the session. */
+	objectUrl: string | null = null;
+
+	/** Point the decoder at a picked file, releasing the previous clip's URL. */
+	setSource(file: Blob): string {
+		this.#revoke();
+		this.objectUrl = URL.createObjectURL(file);
+		return this.objectUrl;
+	}
+	#revoke() {
+		if (this.objectUrl) URL.revokeObjectURL(this.objectUrl);
+		this.objectUrl = null;
+	}
 
 	get hasClip(): boolean {
 		return !!this.clip;
@@ -217,10 +232,20 @@ export class Trace {
 			const H = this.H;
 			const raw: RawHit[] = [];
 			let prev: Uint8Array | null = null;
+			// A seek that never lands (decoder lost its source, clip unplayable) used
+			// to leave the scan spinning forever; give up after a few seconds instead
 			const seekTo = (time: number) =>
-				new Promise<void>((res) => {
+				new Promise<void>((res, rej) => {
 					if (Math.abs(v.currentTime - time) < 1e-4 && v.readyState >= 2) return res();
-					v.addEventListener('seeked', () => res(), { once: true });
+					const timer = setTimeout(() => {
+						v.removeEventListener('seeked', done);
+						rej(new Error('seek timeout'));
+					}, SEEK_TIMEOUT_MS);
+					const done = () => {
+						clearTimeout(timer);
+						res();
+					};
+					v.addEventListener('seeked', done, { once: true });
 					v.currentTime = time;
 				});
 			v.pause();
@@ -248,6 +273,10 @@ export class Trace {
 			} else {
 				this.step = 'results';
 			}
+		} catch {
+			this.track = [];
+			this.metrics = null;
+			this.scanError = 'The video stopped responding mid-scan — load the clip again and retry.';
 		} finally {
 			this.scanning = false;
 			this.scanProgress = 0;
@@ -279,6 +308,7 @@ export class Trace {
 	}
 
 	reset() {
+		this.#revoke();
 		this.clip = null;
 		this.video = null;
 		this.time = 0;

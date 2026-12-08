@@ -3,16 +3,13 @@
 	import { t } from './state.svelte';
 
 	let canvas = $state<HTMLCanvasElement>();
-	let url: string | null = null;
 
 	function onFile(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const f = input.files?.[0];
 		const v = t.video;
 		if (!f || !v) return;
-		if (url) URL.revokeObjectURL(url);
-		url = URL.createObjectURL(f);
-		v.src = url;
+		v.src = t.setSource(f);
 		v.onloadedmetadata = () => {
 			t.loadClip({ name: f.name, duration: v.duration, width: v.videoWidth, height: v.videoHeight });
 			if (canvas) {

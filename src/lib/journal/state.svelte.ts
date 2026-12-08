@@ -92,6 +92,9 @@ class Journal {
 	removeShot(i: number) {
 		this.shots.splice(i, 1);
 		if (this.editing === i) this.cancelEdit();
+		// Deleting an earlier shot shifts the one being edited down a slot;
+		// without this the edit would overwrite its neighbour
+		else if (this.editing !== null && i < this.editing) this.editing--;
 		this.checkpoint();
 	}
 	get canSaveShot() {

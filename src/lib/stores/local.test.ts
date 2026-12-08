@@ -103,6 +103,25 @@ describe('StockedStore', () => {
 	});
 });
 
+describe('StockedStore.merge (2026-12: imports used to replace)', () => {
+	it('adds new records, keeps existing ones untouched, unions hidden', () => {
+		const b = new Box();
+		b.add({ id: 'c1', v: 1 });
+		b.hide('s1');
+		const added = b.merge({ custom: [{ id: 'c1', v: 999 }, { id: 'c2', v: 2 }, { id: 's2', v: 7 }], hidden: ['s2'] });
+		expect(added).toBe(1);
+		expect(b.custom).toEqual([{ id: 'c1', v: 1 }, { id: 'c2', v: 2 }]);
+		expect(b.hidden).toEqual(['s1', 's2']);
+		expect(JSON.parse(localStorage.getItem('test.box')!).custom).toHaveLength(2);
+	});
+	it('returns -1 for malformed input and changes nothing', () => {
+		const b = new Box();
+		b.add({ id: 'c1', v: 1 });
+		expect(b.merge(null)).toBe(-1);
+		expect(b.custom).toHaveLength(1);
+	});
+});
+
 describe('readJSON / writeJSON / newId', () => {
 	it('round-trips values and tolerates corrupt JSON', () => {
 		expect(writeJSON('k', { x: 1 })).toBe(true);

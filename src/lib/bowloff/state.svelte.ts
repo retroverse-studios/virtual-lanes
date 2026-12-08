@@ -86,6 +86,8 @@ interface LiveGame {
 	ballId: string;
 	ballChanges: { frame: number; id: string; name: string; cover: string }[];
 	undoStack?: UndoSnapshot[];
+	noteFrame?: number | null; // open post-it, so a reload mid-note keeps the draft
+	noteDraft?: JournalShot;
 }
 
 class BowlOff {
@@ -125,6 +127,9 @@ class BowlOff {
 	ballId = $state<string>('');
 	ballChanges = $state<{ frame: number; id: string; name: string; cover: string }[]>([]);
 	ballPickerOpen = $state(false);
+
+	/** History id of the finished game on the Done screen, so late notes reach the record. */
+	savedId: string | null = null;
 
 	/** Selectable rivals = visible built-ins + custom (from the roster store). */
 	get roster() {
@@ -178,7 +183,9 @@ class BowlOff {
 			notes: this.notes,
 			ballId: this.ballId,
 			ballChanges: this.ballChanges,
-			undoStack: this.undoStack
+			undoStack: this.undoStack,
+			noteFrame: this.noteFrame,
+			noteDraft: this.noteDraft
 		} satisfies LiveGame);
 	}
 	#clearCheckpoint() {
@@ -204,6 +211,10 @@ class BowlOff {
 		this.ballId = s.ballId ?? '';
 		this.ballChanges = Array.isArray(s.ballChanges) ? s.ballChanges : [];
 		this.undoStack = Array.isArray(s.undoStack) ? s.undoStack : [];
+		if (typeof s.noteFrame === 'number' && s.noteDraft) {
+			this.noteFrame = s.noteFrame;
+			this.noteDraft = { ...emptyNote(), ...s.noteDraft, adjustments: [...(s.noteDraft.adjustments ?? [])] };
+		}
 		this.screen = 'play';
 	}
 
@@ -258,6 +269,7 @@ class BowlOff {
 		this.ballChanges = firstBall ? [{ frame: 0, id: firstBall.id, name: firstBall.name, cover: firstBall.cover }] : [];
 		this.undoStack = [];
 		this.ballPickerOpen = false;
+		this.savedId = null;
 		this.screen = 'play';
 		this.#checkpoint();
 	}
@@ -353,7 +365,8 @@ class BowlOff {
 		}
 		// Tenth frame after a strike: a partial ball 2 leaves a spare attempt
 		// for ball 3 — record it like any other leave (was missing from stats)
-		if (i === 9 && ballNo === 1 && this.humanFrames[9][0] === 10 && pins < 10 && pins > 0) {
+		// (a gutter ball 2 counts too, as a gutter first ball does in frames 1–9)
+		if (i === 9 && ballNo === 1 && this.humanFrames[9][0] === 10 && pins < 10) {
 			this.#pendingLeave = { frame: 9, standing: after };
 		}
 		this.curStanding = this.gameOver ? [] : advanced ? [...ALLPINS] : after.length === 0 ? [...ALLPINS] : after;
@@ -402,9 +415,13 @@ class BowlOff {
 				const c = centres.byId(this.cond.centreId);
 				return c ? { name: c.name, pinsetter: c.pinsetter, approach: c.approach, approachFeel: c.approachFeel, ballReturn: c.ballReturn } : undefined;
 			})(),
-			shots: this.noteCount ? Object.values(this.notes).map((s) => ({ ...s, adjustments: [...s.adjustments] })) : undefined
+			shots: this.#shotsForRecord()
 		};
 		history.add(rec);
+		this.savedId = rec.id;
+	}
+	#shotsForRecord(): JournalShot[] | undefined {
+		return this.noteCount ? Object.values(this.notes).map((s) => ({ ...s, adjustments: [...s.adjustments] })) : undefined;
 	}
 	togglePin(p: number) {
 		const s = new Set(this.deckKnocked);
@@ -423,11 +440,17 @@ class BowlOff {
 	}
 	closeNote() {
 		this.noteFrame = null;
+		this.#checkpoint();
+	}
+	/** Keep an in-progress post-it across a reload (called as the draft is typed). */
+	noteChanged() {
+		this.#checkpoint();
 	}
 	toggleNoteAdj(tag: string) {
 		const s = new Set(this.noteDraft.adjustments);
 		s.has(tag) ? s.delete(tag) : s.add(tag);
 		this.noteDraft.adjustments = [...s];
+		this.#checkpoint();
 	}
 	saveNote() {
 		if (this.noteFrame === null) return;
@@ -437,6 +460,11 @@ class BowlOff {
 		else delete this.notes[this.noteFrame];
 		this.noteFrame = null;
 		this.#checkpoint();
+		// Game already saved (Done screen): carry the note into the history record
+		if (this.screen === 'done' && this.savedId) {
+			const rec = history.games.find((x) => x.id === this.savedId);
+			if (rec && rec.mode === 'bowloff') history.replace(rec.id, { ...rec, shots: this.#shotsForRecord() });
+		}
 	}
 
 	/* ---------- your ball / ball changes ---------- */

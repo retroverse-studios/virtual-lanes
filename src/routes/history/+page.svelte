@@ -46,7 +46,7 @@
 				<div class="top">
 					<span class="mode">{MODE_LABEL[g.mode]}</span>
 					<span class="date">{fmt(g.date)}</span>
-					<button class="del" aria-label="Delete game" onclick={() => history.remove(g.id)}>✕</button>
+					<button class="del" aria-label="Delete game" onclick={() => confirm('Delete this game from history?') && history.remove(g.id)}>✕</button>
 				</div>
 				{#if g.mode === 'bowloff'}
 					<div class="mid">

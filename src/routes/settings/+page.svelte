@@ -63,10 +63,13 @@
 			// v2 backups also carry arsenal/rivals/centres/profile — restore what's present
 			const extras: string[] = [];
 			if (!Array.isArray(parsed)) {
-				if (parsed.arsenal && arsenal.restore(parsed.arsenal)) extras.push('arsenal');
-				if (parsed.rivals && roster.restore(parsed.rivals)) extras.push('rivals');
-				if (parsed.centres && centres.restore(parsed.centres)) extras.push('centres');
-				if (parsed.setup && g.restoreSetup(parsed.setup)) extras.push('profile');
+				// Merged like games — an older backup must not wipe newer custom entries
+				const merged = (label: string, n: number) => n > 0 && extras.push(`${n} ${label}`);
+				if (parsed.arsenal) merged('ball(s)', arsenal.merge(parsed.arsenal));
+				if (parsed.rivals) merged('rival(s)', roster.merge(parsed.rivals));
+				if (parsed.centres) merged('centre(s)', centres.merge(parsed.centres));
+				// The profile is one record, so it can only be replaced — say so
+				if (parsed.setup && g.restoreSetup(parsed.setup)) extras.push('profile (replaced)');
 			}
 			importMsg = `Imported ${added} new game${added === 1 ? '' : 's'}${games.length - added > 0 ? ` (${games.length - added} skipped — duplicates or invalid)` : ''}${extras.length ? ` + ${extras.join(', ')}` : ''}.`;
 		} catch {

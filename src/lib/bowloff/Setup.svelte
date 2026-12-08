@@ -23,7 +23,7 @@
 	const HCP = { scratch: 'Scratch', perBowler: 'Per bowler', percent: '% of diff' };
 
 	let laneSummary = $derived(`${g.cond.alley} · ${g.cond.length}/${g.cond.volume}${g.cond.patternType === 'sport' ? ' · sport' : ''}`);
-	let gameSummary = $derived(`${STYLE_PRESETS[g.human.styleKey].label} · ${g.human.avg} avg${g.human.handicap ? ` · hcp ${g.human.handicap}` : ''}`);
+	let gameSummary = $derived(`${STYLE_PRESETS[g.human.styleKey].label} · ${g.human.avg ?? '—'} avg${g.human.handicap ? ` · hcp ${g.human.handicap}` : ''}`);
 	let rivalSummary = $derived(
 		g.selectedIds.length ? g.selectedIds.map((id) => g.roster.find((r) => r.id === id)?.name.split(' ')[0]).join(', ') : 'Solo — just track your game'
 	);

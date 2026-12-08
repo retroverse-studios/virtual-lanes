@@ -215,3 +215,54 @@ Suggested future fixes: a "mirror clip" toggle on the Calibrate screen,
 7-pin/10-pin corner labels, and/or a warning when the breakpoint side
 strongly contradicts profile handedness (`state.svelte.ts: handedness()`
 + `cv/metrics.ts`). Not fixed in the audit pass, by request.
+
+---
+
+## Second pass (2026-12-08)
+
+Re-audit of the whole app after the November fixes. Baseline: check 0/0,
+142/142 tests, CI green. Bugs 1–3 were confirmed with a throwaway test
+before fixing; every new regression test was verified to fail on the old
+code.
+
+### Fixed
+1. **Tenth-frame spare sim still converted "misses"** — `simTen`'s `at()`
+   kept `irange(standing + 1)`; the November M2 fix only reached `simReg`.
+   A rival converting single pins 50% of the time in frames 1–9 converted
+   76% in the tenth. Now `irange(standing)`.
+2. **Journal edit landed on the wrong shot** — deleting an earlier shot
+   while editing a later one didn't shift `editing`, so the edit
+   overwrote the next shot and the edited one was lost.
+3. **Notes added on the Done screen were dropped** — the game was already
+   in history. Bowl-off now keeps the saved id; a note saved after the
+   game updates the record (`History.replace`).
+4. **Trace could hang after leaving and returning** — the clip state
+   outlived the page's `<video>`, so Scan waited on a seek that never
+   fired. The session now resets when the Trace page closes, the clip's
+   object URL is owned (and released) by Trace state, and a seek that
+   doesn't land in 4 s ends the scan with a message.
+5. **Import replaced custom balls/rivals/centres** — now merged like games
+   (`StockedStore.merge`: new ids added, existing kept, hidden unioned).
+   The profile can only be replaced; the import message now says so.
+
+### Low, also fixed
+- Per-mode shape checks on stored/imported records (a trace without a
+  track, or non-array frames, is dropped); custom rivals without numeric
+  attributes or a known tier are dropped at load/import.
+- Confirm before deleting a single game in History.
+- Journal reaction/read/felt buttons and the Bowl-off post-it draft now
+  checkpoint, so a reload mid-note keeps them.
+- Tenth frame: strike then a gutter ball 2 now counts as a spare attempt.
+- Setup summary no longer shows "null avg" for a cleared field.
+- Dev dependencies updated within their majors (Vite 8.4, Svelte 5.60,
+  SvelteKit 2.70, Vitest 4.1.12): advisories 33 → 6. The rest need
+  SvelteKit 3 and concern server features (form parsing, `query.batch`,
+  cookies, redirects) that this static app doesn't use, plus a build-time
+  terser issue. `pnpm audit --prod` clean.
+
+Verification: check 0/0 · 153/153 tests (11 new) · build clean.
+Not exercised on a device: Trace leave-and-return, post-it reload.
+
+### Still open
+- Trace mirroring for right-handed bowlers (above) — owner testing.
+- SvelteKit 3 / Vitest 5 / TypeScript 7 major upgrades.
