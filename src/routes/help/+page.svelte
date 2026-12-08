@@ -1,10 +1,15 @@
+<script lang="ts">
+	import { GUIDES, resetGuides } from '$lib/guides';
+	let again = $state(false);
+</script>
+
 <div class="topbar">
 	<span class="tag">HELP &amp; ABOUT</span>
 </div>
 
 <div class="page">
 	<h1>Getting started</h1>
-	<p class="lede">VirtualLanes is your bowling companion — compete, journal your shots, and track your stats. Everything stays on your phone (no account).</p>
+	<p class="lede">VirtualLanes is your bowling companion — compete, journal your shots, track the ball on video, simulate a roll, and track your stats. Everything stays on your phone (no account).</p>
 
 	<div class="sec">Install it like an app</div>
 	<div class="card">
@@ -13,17 +18,20 @@
 		It then opens full-screen and works offline.
 	</div>
 
-	<div class="sec">What to try</div>
-	<div class="card">
-		<ol>
-			<li><b>Bowl-off</b> — pick conditions &amp; rivals (or go solo), then bowl: tap the pins you knock down each ball.</li>
-			<li><b>📝 Note a frame</b> — after an interesting frame, tap “Note frame” and jot what you saw / adjusted.</li>
-			<li><b>🔄 Switch ball</b> — change balls mid-game; it's recorded.</li>
-			<li><b>Journal tab</b> — while a game's on, tap any frame to annotate it.</li>
-			<li><b>History → Stats</b> — see your average, strike %, spare/makable %, and breakdowns by pattern / ball / centre.</li>
-			<li><b>Settings</b> — your profile, and your <b>Arsenal</b> (balls), <b>Rivals</b>, and <b>Centres</b>.</li>
-		</ol>
+	<div class="sec">How each mode works</div>
+	{#each GUIDES as gd (gd.id)}
+		<details class="card gd">
+			<summary>{gd.title}</summary>
+			<ol>{#each gd.steps as st, i (i)}<li>{st}</li>{/each}</ol>
+			<a href={gd.href}>Open {gd.title.replace(/^\S+\s/, '')} →</a>
+		</details>
+	{/each}
+	<div class="card gd">
+		📊 <b>History</b>: every recorded game (Bowl-off, Journal, Trace), with stats by pattern, ball and centre.<br />
+		⚙️ <b>Settings</b>: your profile, Arsenal, Rivals, Centres, and backups.<br />
+		🏃 <b>Form</b> is <i>coming soon</i>: film your approach and track your body.
 	</div>
+	<button class="ghost again" onclick={() => { resetGuides(); again = true; }}>{again ? '✓ Guides will show again' : 'Show the guides again on each mode'}</button>
 
 	<div class="sec">Sending feedback</div>
 	<div class="card">
@@ -31,19 +39,24 @@
 		<b>Settings → Data → Export backup</b> saves a file — send it along with any notes on what felt good or broke.
 	</div>
 
-	<div class="sec">The modes</div>
-	<div class="card">
-		🎳 <b>Bowl-off</b> — bowl real frames vs a simulated rival (or solo for stats).<br />
-		📖 <b>Journal</b> — record what you saw / decided / happened.<br />
-		🎥 <b>Trace</b> — <i>beta</i>: film a shot and auto-track the ball.<br />
-		🌀 <b>Roll sim</b> — <i>beta</i>: a rough simulation of one shot down an oil pattern, to compare balls, surfaces and drillings. An estimate, not a prediction.<br />
-		🏃 <b>Form</b> — <i>coming soon</i>: film your approach and track your body — swing plane, posture, footwork.
-	</div>
-
 	<p class="hint">Thanks for testing 🙏</p>
 </div>
 
 <style>
+	.gd {
+		margin-bottom: 8px;
+	}
+	.gd summary {
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.gd ol {
+		margin: 8px 0;
+	}
+	.again {
+		width: 100%;
+		margin-top: 4px;
+	}
 	.topbar {
 		display: flex;
 		align-items: center;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GuideCard from '$lib/GuideCard.svelte';
 	import { arsenal, Arsenal } from '$lib/arsenal.svelte';
 	import type { ArsenalBall, Cover, Core, Drilling } from '$lib/engine/types';
 	import { drillingSummary, explainLayout, FIT_SYMPTOMS } from '$lib/arsenal/drilling';
@@ -80,10 +81,11 @@
 </div>
 
 <div class="page">
+	{#if !formOpen}<GuideCard id="arsenal" />{/if}
 	{#if formOpen}
 		<div class="form">
 			<div class="ftitle">{editingId ? 'Edit ball' : 'Add a ball'}</div>
-			<p class="note">Name it whatever you like — mimic a real ball if you know its specs (we don't ship real brands). The simulation reads the <b>coverstock</b>; weight, core, surface, layout and the drilling sheet are recorded for your own tracking.</p>
+			<p class="note">Name it whatever you like — mimic a real ball if you know its specs (we don't ship real brands). Bowl-off's rivals only read the <b>coverstock</b>. The Roll sim also uses the core, surface and drilling sheet.</p>
 			<div class="field"><label for="bn">Name</label><input id="bn" bind:value={d.name} placeholder="e.g. My benchmark solid" /></div>
 			<div class="field"><span class="fl">Coverstock</span>
 			<div class="seg" role="group" aria-label="Coverstock">{#each COVERS as c (c)}<button class:on={d.cover === c} aria-pressed={d.cover === c} onclick={() => (d.cover = c)}>{c}</button>{/each}</div>

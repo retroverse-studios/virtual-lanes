@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GuideCard from '$lib/GuideCard.svelte';
 	import Calibrate from '$lib/trace/Calibrate.svelte';
 	import ClipLoader from '$lib/trace/ClipLoader.svelte';
 	import TopDown from '$lib/trace/TopDown.svelte';
@@ -23,6 +24,7 @@
 
 	{#if t.step === 'load'}
 		<p class="lede">Film a shot and let the app track the ball — see what actually happened, not just what you read.</p>
+		<GuideCard id="trace" />
 		<ClipLoader />
 		{#if t.hasClip}
 			{#if t.savedCalibrationMatches}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GuideCard from '$lib/GuideCard.svelte';
 	import { j, ADJUSTMENTS, EMOJI } from '$lib/journal/state.svelte';
 	import { g } from '$lib/bowloff/state.svelte';
 	import PostIt from '$lib/bowloff/PostIt.svelte';
@@ -29,6 +30,7 @@
 	<div class="page">
 		<h1>📖 Journal</h1>
 		<p class="lede">No active game — journal standalone, or start a Bowl-off to journal frame-by-frame.</p>
+		<GuideCard id="journal" />
 		<div class="field"><label for="al">Alley</label><input id="al" bind:value={j.alley} oninput={() => j.checkpoint()} /></div>
 		<div class="row2">
 			<div class="field"><label for="pat">Pattern</label><input id="pat" bind:value={j.pattern} oninput={() => j.checkpoint()} placeholder="e.g. House, 41ft sport" /></div>

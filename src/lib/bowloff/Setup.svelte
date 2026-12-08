@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GuideCard from '$lib/GuideCard.svelte';
 	import { g } from './state.svelte';
 	import { STYLE_PRESETS, TIERS, styleShort } from '$lib/engine/personas';
 	import { centres } from '$lib/centres.svelte';
@@ -33,6 +34,7 @@
 <div class="page">
 	<h1>Bowl-off</h1>
 	<p class="lede">Defaults (and your last setup) are ready — just hit Start, or tap a section to tweak.</p>
+	<GuideCard id="bowloff" />
 
 	<details class="acc">
 		<summary><div class="h">Lane &amp; conditions</div><div class="sum">{laneSummary}</div></summary>

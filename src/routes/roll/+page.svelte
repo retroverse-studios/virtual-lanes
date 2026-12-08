@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GuideCard from '$lib/GuideCard.svelte';
 	import RollLane from '$lib/roll/RollLane.svelte';
 	import { roll, DEMOS, MAX_BALLS, SLOT_COLORS, traceAverages } from '$lib/roll/state.svelte';
 	import { entryFromHand, lineUp, simulateRoll, SURFACE_LABEL, type RollResult, type SurfaceKey } from '$lib/roll/sim';
@@ -83,6 +84,7 @@
 		<b>A rough estimate, not a prediction.</b> Simple ball physics, plus rules of thumb for how covers, surfaces and drilling grip the lane. Use it to compare balls
 		and see what the theories say. It leaves out pin action, deflection and most of what a real core does. Your driller and your own shots beat it every time.
 	</div>
+	<GuideCard id="roll" />
 
 	<div class="lanewrap">
 		<RollLane paths={rows.map((r) => ({ color: r.color, result: r.result }))} pattern={roll.pattern} hand={roll.shot.hand} />
