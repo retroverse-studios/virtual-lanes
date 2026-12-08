@@ -20,6 +20,11 @@
 		<div class="d">Film a shot — auto-track the ball to show laydown, breakpoint, pocket and a top-down path.</div>
 	</a>
 
+	<a class="tile roll" href="/roll">
+		<div class="t">Roll sim <span class="badge">beta</span></div>
+		<div class="d">Simulate a shot down an oil pattern — compare balls, surfaces and drillings, and see what the theories mean.</div>
+	</a>
+
 	<a class="tile form" href="/form">
 		<div class="t">Form <span class="badge">soon</span></div>
 		<div class="d">Film your approach — track your body to read swing plane, posture and footwork, step by step.</div>

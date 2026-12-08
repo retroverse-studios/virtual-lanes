@@ -121,6 +121,9 @@ button {
 .tile.trace {
 	border-color: rgba(255, 206, 77, 0.45);
 }
+.tile.roll {
+	border-color: rgba(61, 111, 216, 0.55);
+}
 .tile.form {
 	border-color: rgba(178, 130, 255, 0.45);
 }

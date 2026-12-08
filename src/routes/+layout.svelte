@@ -29,6 +29,7 @@
 		{ href: '/bowloff', ic: '🎳', label: 'Bowl-off' },
 		{ href: '/journal', ic: '📖', label: 'Journal' },
 		{ href: '/trace', ic: '🎥', label: 'Trace' },
+		{ href: '/roll', ic: '🌀', label: 'Roll sim' },
 		{ href: '/form', ic: '🏃', label: 'Form' }
 	];
 	const MENU = [

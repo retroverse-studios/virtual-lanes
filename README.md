@@ -1,10 +1,11 @@
 # VirtualLanes
 
-A phone-first bowling companion (PWA). Four modes over one shared history:
+A phone-first bowling companion (PWA). Five modes; the recorded ones share one history:
 
 - **Bowl-off** — bowl your real frames and compete against a chosen, simulated rival, frame by frame.
 - **Journal** — record your real shots (what you saw → decided → happened) to sharpen your lane read.
 - **Trace** *(coming soon)* — film a shot; auto-track the ball for laydown, breakpoint, pocket and speed.
+- **Roll sim** *(beta)* — simulate one shot down an oil pattern: compare balls, surfaces and drillings side by side, with theory demos (pearl vs solid, pin up vs down…). A rough estimate, clearly labelled.
 - **Form** *(coming soon)* — film your approach; on-device pose tracking reads swing plane, posture and footwork, step by step.
 
 See **[docs/product-direction.md](docs/product-direction.md)** for the full vision, architecture, and the
