@@ -39,6 +39,13 @@
 		<b>Settings → Data → Export backup</b> saves a file — send it along with any notes on what felt good or broke.
 	</div>
 
+	<div class="sec">How it’s made</div>
+	<div class="card">
+		VirtualLanes is Michael Borck’s idea, made with the help of generative AI models. He isn’t an expert programmer and doesn’t claim to be: he comes up with the ideas, talks each feature through, directs the work, tests it at the lanes, and reviews and approves what goes in. The AI writes most of the code and text under his direction.<br /><br />
+		The app itself uses no AI service, and nothing you enter leaves your phone.
+		<a href="https://github.com/retroverse-studios/virtual-lanes/blob/main/AI.md" target="_blank" rel="noopener">More about how it’s made →</a>
+	</div>
+
 	<p class="hint">Thanks for testing 🙏</p>
 </div>
 

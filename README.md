@@ -34,6 +34,10 @@ pnpm check          # type-check
 - `prototype/` — throwaway HTML prototypes (bowl-off UX + engine, `trace.html` ball-track, `form.html` pose-track)
 - `reference/` — the original Python `virtual_lanes` library + tests, kept as the canonical scoring reference
 
+## How it is made
+
+VirtualLanes is Michael Borck's idea, made with the help of generative AI models. He isn't an expert programmer and doesn't claim to be: he comes up with the ideas, brainstorms and talks each feature through, directs the work, tests it at the lanes, and reviews and approves what goes in. The AI writes most of the code, tests and text under his direction. Type checks, tests and a build run on every push. [AI.md](AI.md) says who does what and how the work is checked.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
