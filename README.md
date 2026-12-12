@@ -36,7 +36,7 @@ pnpm check          # type-check
 
 ## How it is made
 
-VirtualLanes is Michael Borck's idea, made with the help of generative AI models. He isn't an expert programmer and doesn't claim to be: he comes up with the ideas, brainstorms and talks each feature through, directs the work, tests it at the lanes, and reviews and approves what goes in. The AI writes most of the code, tests and text under his direction. Type checks, tests and a build run on every push. [AI.md](AI.md) says who does what and how the work is checked.
+VirtualLanes is Michael Borck's idea, made with the help of generative AI models. He isn't an expert programmer and doesn't claim to be: he comes up with the ideas, brainstorms and talks each feature through, directs the work, tests it at the lanes, and reviews and approves what goes in. The AI writes most of the code, tests and text under his direction. Type checks, tests and a build run on every push. [AI-USE.md](AI-USE.md) says who does what and how the work is checked.
 
 ## License
 
